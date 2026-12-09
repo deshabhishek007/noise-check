@@ -1,0 +1,4 @@
+<resources>
+    <!-- Base theme used before Compose takes over. -->
+    <style name="Theme.NoiseCheck" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

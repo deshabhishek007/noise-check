@@ -1,0 +1,9 @@
+Noise Check 1.0
+
+The first release — a clean, ad-free sound level meter.
+
+• Live decibel reading with Low, Average and High
+• Colour-coded graph with green/orange/red hearing-safety zones
+• "How loud is this?" everyday-sound reference
+• Calibration, Fast/Slow response, keep-screen-awake
+• No ads, no tracking, no internet permission — your audio never leaves your phone

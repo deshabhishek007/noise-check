@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Equaliser bars (green -> orange -> red) inside the adaptive-icon safe zone. -->
+    <path android:fillColor="#FF8BD3A4" android:pathData="M34,58 h9 v14 h-9 z" />
+    <path android:fillColor="#FF2E9E5B" android:pathData="M47,46 h9 v26 h-9 z" />
+    <path android:fillColor="#FFE8912D" android:pathData="M60,36 h9 v36 h-9 z" />
+    <path android:fillColor="#FFD6453D" android:pathData="M73,50 h9 v22 h-9 z" />
+</vector>
