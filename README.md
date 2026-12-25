@@ -32,3 +32,9 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`
 Phone microphones are not calibrated instruments; readings are ballpark estimates
 (a fixed calibration offset shifts RMS into a human-friendly range). A per-device
 calibration setting is planned.
+
+## License
+Copyright (C) 2026 Abhishek Deshpande
+
+Noise Check is free software, licensed under the [GNU General Public License](LICENSE),
+version 3 or (at your option) any later version (`GPL-3.0-or-later`).
