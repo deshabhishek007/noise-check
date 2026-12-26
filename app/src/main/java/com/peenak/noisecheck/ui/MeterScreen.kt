@@ -3,14 +3,20 @@ package com.peenak.noisecheck.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.peenak.noisecheck.audio.MeterState
 import com.peenak.noisecheck.audio.noiseLabelFor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MeterScreen(
     state: MeterState,
@@ -39,19 +46,21 @@ fun MeterScreen(
         modifier = modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            // Fills the screen when everything fits; scrolls in landscape or with large text.
+            .verticalScroll(rememberScrollState())
+            .height(IntrinsicSize.Min)
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Branded header row.
-        Row(
+        // Branded header; the buttons move to a second line when large text leaves no room.
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BrandMark()
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            BrandMark(Modifier.align(Alignment.CenterVertically))
+            Row(Modifier.align(Alignment.CenterVertically)) {
                 TextButton(onClick = onOpenReference) { Text("Levels") }
                 TextButton(onClick = onOpenSettings) { Text("Settings") }
             }
@@ -70,10 +79,10 @@ fun MeterScreen(
             Text(text = "dB (approx.)", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = noiseLabelFor(state.currentDb),
+                text = if (state.micUnavailable) "Microphone unavailable" else noiseLabelFor(state.currentDb),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
-                color = colorForDb(state.currentDb),
+                color = if (state.micUnavailable) MaterialTheme.colorScheme.error else colorForDb(state.currentDb),
             )
         }
 
@@ -95,7 +104,8 @@ fun MeterScreen(
             history = state.history,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                .heightIn(min = 160.dp),
             axisColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 

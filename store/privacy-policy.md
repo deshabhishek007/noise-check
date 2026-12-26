@@ -1,6 +1,6 @@
 # Privacy Policy — Noise Check
 
-_Last updated: 24 July 2026_
+_Last updated: 25 December 2026_
 
 Noise Check ("the app") is developed by Peenak. This policy explains how the app handles
 your information. In short: **it doesn't collect any.**
@@ -20,7 +20,8 @@ discarded. **No audio is ever recorded, saved, or transmitted.**
 
 ## Settings storage
 Your preferences (calibration offset, response speed, keep-screen-awake) are stored only in
-the app's private local storage on your device. They never leave your phone.
+the app's private local storage on your device. They are excluded from cloud backup. If you move
+to a new phone, Android's phone-to-phone transfer may copy them across.
 
 ## Children's privacy
 The app collects no data from anyone, including children.

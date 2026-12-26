@@ -28,7 +28,7 @@ PRIVACY BY DESIGN
 • The microphone is used only to measure sound in real time; nothing is recorded, stored, or shared
 
 A NOTE ON ACCURACY
-Phone microphones aren't calibrated laboratory instruments, and many limit very loud sounds (around 90 dB and above). Treat readings as a helpful estimate rather than a certified measurement, and use the calibration setting to align with a reference meter if you need more precision.
+Phone microphones aren't calibrated laboratory instruments, and many limit very loud sounds (around 100 dB and above). Treat readings as a helpful estimate rather than a certified measurement, and use the calibration setting to align with a reference meter if you need more precision.
 
 Great for checking a noisy room, a workshop, a concert, a restaurant, your kids' toys, a gym, an office, or just satisfying your curiosity about how loud the world around you is.
 

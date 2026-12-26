@@ -12,8 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.log10
-import kotlin.math.sqrt
 
 /**
  * Immutable snapshot of the meter for the UI to render.
@@ -28,6 +26,7 @@ data class MeterState(
     val maxDb: Float? = null,
     val history: List<Float> = emptyList(),
     val isRunning: Boolean = false,
+    val micUnavailable: Boolean = false,
 )
 
 /**
@@ -39,13 +38,6 @@ class SoundMeter {
     private val sampleRate = 44_100
     private val channelConfig = AudioFormat.CHANNEL_IN_MONO
     private val audioFormat = AudioFormat.ENCODING_PCM_16BIT
-
-    /**
-     * Base offset in dB. AudioRecord gives us a relative RMS (0..32767); this offset shifts it
-     * into a human-friendly SPL-ish range so a quiet room reads ~30-40 and loud environments
-     * read ~80-90. [calibrationTrim] is added on top so users can align to a reference meter.
-     */
-    private val baseOffset = 90f
 
     /** User calibration trim (dB), updated live from settings. */
     @Volatile
@@ -65,24 +57,28 @@ class SoundMeter {
 
     // Running-average accumulators (reset with reset()).
     private var sampleCount = 0L
-    private var sumDb = 0.0
+    private var sumEnergy = 0.0
 
     // Exponential-moving-average state for response smoothing.
     private var smoothed = Float.NaN
 
     val isRunning: Boolean
-        get() = recordJob?.isActive == true
+        get() = _state.value.isRunning
+
+    // start, stop, reset and each new reading share one lock, so none can overwrite another.
 
     @SuppressLint("MissingPermission")
+    @Synchronized
     fun start(scope: CoroutineScope) {
         if (isRunning) return
 
         val minBuffer = AudioRecord.getMinBufferSize(sampleRate, channelConfig, audioFormat)
-        if (minBuffer <= 0) return
+        if (minBuffer <= 0) return micFailed()
         val bufferSize = minBuffer * 2
 
         val record = AudioRecord(
-            MediaRecorder.AudioSource.MIC,
+            // Unlike MIC, this source must have automatic gain and noise reduction off by default.
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
             sampleRate,
             channelConfig,
             audioFormat,
@@ -90,23 +86,29 @@ class SoundMeter {
         )
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
-            return
+            return micFailed()
         }
         audioRecord = record
         record.startRecording()
-        _state.value = _state.value.copy(isRunning = true)
+        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return micFailed()
+        _state.value = _state.value.copy(isRunning = true, micUnavailable = false)
 
         val samples = ShortArray(bufferSize)
         recordJob = scope.launch(Dispatchers.Default) {
             while (isActive) {
                 val read = record.read(samples, 0, samples.size)
-                if (read <= 0) continue
-                val raw = computeDb(samples, read)
-                emitReading(smooth(raw))
+                synchronized(this@SoundMeter) {
+                    when {
+                        !isActive -> Unit // Stopped while waiting for this read.
+                        read > 0 -> emitReading(smooth(soundLevel(samples, read, calibrationTrim)))
+                        else -> micFailed()
+                    }
+                }
             }
         }
     }
 
+    @Synchronized
     fun stop() {
         recordJob?.cancel()
         recordJob = null
@@ -118,10 +120,16 @@ class SoundMeter {
         _state.value = _state.value.copy(isRunning = false)
     }
 
+    private fun micFailed() {
+        stop()
+        _state.value = _state.value.copy(micUnavailable = true)
+    }
+
     /** Clears the Low/Avg/High readouts and the graph history but keeps metering. */
+    @Synchronized
     fun reset() {
         sampleCount = 0L
-        sumDb = 0.0
+        sumEnergy = 0.0
         smoothed = Float.NaN
         _state.value = _state.value.copy(
             minDb = null,
@@ -129,18 +137,6 @@ class SoundMeter {
             maxDb = null,
             history = emptyList(),
         )
-    }
-
-    private fun computeDb(samples: ShortArray, count: Int): Float {
-        var sumSquares = 0.0
-        for (i in 0 until count) {
-            val v = samples[i].toDouble()
-            sumSquares += v * v
-        }
-        val rms = sqrt(sumSquares / count)
-        if (rms <= 0.0) return 0f
-        val db = 20.0 * log10(rms / 32767.0) + baseOffset + calibrationTrim
-        return db.toFloat().coerceIn(0f, 130f)
     }
 
     /** Exponential moving average to tame frame-to-frame jitter. */
@@ -153,8 +149,8 @@ class SoundMeter {
     private fun emitReading(db: Float) {
         val prev = _state.value
         sampleCount += 1
-        sumDb += db
-        val avg = (sumDb / sampleCount).toFloat()
+        sumEnergy += energyOf(db)
+        val avg = levelOf(sumEnergy / sampleCount)
         val newHistory = (prev.history + db).takeLast(historySize)
         _state.value = prev.copy(
             currentDb = db,
