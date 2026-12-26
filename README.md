@@ -29,9 +29,9 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Note on accuracy
-Phone microphones are not calibrated instruments; readings are ballpark estimates
-(a fixed calibration offset shifts RMS into a human-friendly range). A per-device
-calibration setting is planned.
+Phone microphones are not calibrated instruments; readings are ballpark estimates. They assume
+the microphone level Android recommends to phone makers (90 dB SPL = RMS 2500, Compatibility
+Definition 5.4.2) and top out around 110 dB. Use the calibration setting to match a known meter.
 
 ## License
 Copyright (C) 2026 Abhishek Deshpande

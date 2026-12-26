@@ -101,9 +101,12 @@ private fun DrawScope.drawAxisLabel(
     y: Float,
 ) {
     val result = measurer.measure(text, style)
-    val clampedY = y.coerceIn(0f, size.height - result.size.height)
-    drawText(result, topLeft = Offset(0f, clampedY - result.size.height / 2f))
+    drawText(result, topLeft = Offset(0f, labelTop(y, result.size.height, size.height)))
 }
+
+/** Top of a label centred on [y] but kept inside the graph, even one shorter than the label. */
+internal fun labelTop(y: Float, labelHeight: Int, graphHeight: Float): Float =
+    (y - labelHeight / 2f).coerceIn(0f, (graphHeight - labelHeight).coerceAtLeast(0f))
 
 private fun DrawScope.drawThreshold(y: Float, leftPad: Float, color: Color) {
     drawLine(
